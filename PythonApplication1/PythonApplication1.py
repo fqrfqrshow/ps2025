@@ -115,3 +115,15 @@ class HabitablePlanet:
 
     def __str__(self):
         return f'{self._m_name}: открыта {self._m_discovery_date}, радиус {self._m_radius} км, температура: {self.temperature}°C, шанс жизни: {self.habitability_score}'
+
+class MiningPlanet:
+    """Планета для добычи ресурсов"""
+    def __init__(self, name, discovery_date, radius, main_resource, mining_difficulty):
+        self._m_name = name
+        self._m_discovery_date = discovery_date
+        self._m_radius = radius
+        self.main_resource = main_resource      # строка - основной ресурс
+        self.mining_difficulty = mining_difficulty  # строка - сложность добычи
+
+    def __str__(self):
+        return f'{self._m_name}: открыта {self._m_discovery_date}, радиус {self._m_radius} км, ресурс: {self.main_resource}, сложность добычи: {self.mining_difficulty}'
