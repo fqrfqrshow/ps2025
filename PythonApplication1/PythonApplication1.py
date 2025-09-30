@@ -16,52 +16,69 @@ def is_valid_date(date_str):
         return False
     year, month, day = parts
     return year.isdigit() and month.isdigit() and day.isdigit()
-
+"""
 mas = [1,1,2,1,2,2,2,1]
 def n(mas):
     if not mas:
         return 0
     max_num = max(mas)
     return mas.count(max_num)
-
-def parse_planet(description): # Разбирает строку и возвращает объект Planet, если данные корректны
+"""
+def extract_name_and_data(description):
+    """Извлекает имя и данные из строки."""
     parts = description.split('"')
     if len(parts) < 3:
-        print(f'Ошибка: строка не содержит нужных кавычек {description}')
-        return None
+        return None, None
     name = parts[1]
-    nums = parts[2].strip().split()
-    if len(nums) < 2:
-        print(f'Ошибка: недостаточно данных {description}')
-        return None
-    
-    date = nums[0]
-    if not is_valid_date(date):
-        print(f'Ошибка: неверный формат даты {date}')
+    data = parts[2].strip().split()
+    return name, data
+
+def validate_radius(radius_str):
+    """Проверяет корректность радиуса."""
+    try:
+        radius = float(radius_str)
+        return radius if radius > 0 else None
+    except ValueError:
         return None
 
-    try:
-        radius = float(nums[1])
-    except ValueError:
-        print(f'Ошибка: радиус не число: {nums[1]}')
+def parse_planet(description):
+    """Создает объект Planet из строки."""
+    name, data = extract_name_and_data(description)
+    if not name or not data or len(data) < 2:
         return None
-    if radius <= 0:
-        print(f'Ошибка: радиус должен быть положительным: {radius}')
+    
+    date = data[0]
+    if not is_valid_date(date):
+        return None
+
+    radius = validate_radius(data[1])
+    if not radius:
         return None
 
     return Planet(name, date, radius)
 
-def parse_habitable_planet(description):
-    """Создает объект HabitablePlanet из строки"""
+def extract_habitable_data(description):
+    """Извлекает данные для обитаемой планеты."""
     parts = description.split('"')
     if len(parts) < 3:
-        print(f'Ошибка: строка не содержит нужных кавычек {description}')
-        return None
-    
+        return None, None
     name = parts[1]
     nums = parts[2].strip().split()
+    return name, nums
+
+
+def validate_habitable_data(name, nums):
+    """Проверяет данные для обитаемой планеты."""
+    if not name or not nums or len(nums) < 4:
+        return False
+    return True
+
+
+def parse_habitable_planet(description):
+    """Создает объект HabitablePlanet из строки."""
+    name, nums = extract_habitable_data(description)
     
-    if len(nums) < 4:
+    if not validate_habitable_data(name, nums):
         print(f'Ошибка: недостаточно данных для обитаемой планеты {description}')
         return None
     
@@ -84,18 +101,31 @@ def parse_habitable_planet(description):
 
     return HabitablePlanet(name, date, radius, temperature, habitability_score)
 
-def parse_mining_planet(description):
-    """Создает объект MiningPlanet из строки"""
+def extract_mining_data(description):
+    """Извлекает данные для добывающей планеты."""
     parts = description.split('"')
     if len(parts) < 5:
-        print(f'Ошибка: недостаточно кавычек для добывающей планеты {description}')
-        return None
-    
+        return None, None, None, None
     name = parts[1]
     nums = parts[2].strip().split()
+    resource = parts[3]
+    difficulty = parts[4].strip()
+    return name, nums, resource, difficulty
+
+
+def validate_mining_data(name, nums, resource, difficulty):
+    """Проверяет данные для добывающей планеты."""
+    if not name or not nums or len(nums) < 2 or not resource or not difficulty:
+        return False
+    return True
+
+
+def parse_mining_planet(description):
+    """Создает объект MiningPlanet из строки."""
+    name, nums, resource, difficulty = extract_mining_data(description)
     
-    if len(nums) < 2:
-        print(f'Ошибка: недостаточно числовых данных {description}')
+    if not validate_mining_data(name, nums, resource, difficulty):
+        print(f'Ошибка: недостаточно данных для добывающей планеты {description}')
         return None
     
     date = nums[0]
@@ -113,9 +143,6 @@ def parse_mining_planet(description):
         print(f'Ошибка: радиус должен быть положительным: {radius}')
         return None
 
-    resource = parts[3]
-    difficulty = parts[4].strip()
-    
     return MiningPlanet(name, date, radius, resource, difficulty)
 
 
