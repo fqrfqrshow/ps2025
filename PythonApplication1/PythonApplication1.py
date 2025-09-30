@@ -10,7 +10,6 @@ class Planet: # Класс Planet: хранит имя, дату открыти�
     def __str__(self):
         return f'{self._m_name}: открыта {self._m_discovery_date}, радиус {self._m_radius} км'
 
-
 def is_valid_date(date_str):
     parts = date_str.split('.')
     if len(parts) != 3:
@@ -105,7 +104,14 @@ if planets_after_1700:
 else:
     print("Нет планет")
 
+class HabitablePlanet:
+    """Потенциально обитаемая планета"""
+    def __init__(self, name, discovery_date, radius, temperature, habitability_score):
+        self._m_name = name
+        self._m_discovery_date = discovery_date
+        self._m_radius = radius
+        self.temperature = temperature          # дробное - средняя температура
+        self.habitability_score = habitability_score  # дробное - шанс обитаемости
 
-
-
-
+    def __str__(self):
+        return f'{self._m_name}: открыта {self._m_discovery_date}, радиус {self._m_radius} км, температура: {self.temperature}°C, шанс жизни: {self.habitability_score}'
