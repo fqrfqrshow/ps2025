@@ -1,14 +1,17 @@
 ﻿from datetime import datetime
 
 
-class Planet: # Класс Planet: хранит имя, дату открытия и радиус планеты
-    def __init__(self, name, discovery_date, radius):
+class Planet:
+    def __init__(self, name, discovery_date, radius, mass, distance_to_sun=None):
         self._m_name = name
         self._m_discovery_date = discovery_date
         self._m_radius = radius
+        self._m_mass = mass
+        self._m_distance_to_sun = distance_to_sun  # НОВОЕ ПОЛЕ
 
     def __str__(self):
-        return f'{self._m_name}: открыта {self._m_discovery_date}, радиус {self._m_radius} км'
+        distance_info = f", расстояние до Солнца: {self._m_distance_to_sun} км" if self._m_distance_to_sun else ""
+        return f'{self._m_name}: открыта {self._m_discovery_date}, радиус {self._m_radius} км, масса: {self._m_mass}{distance_info}'
 
 def is_valid_date(date_str):
     parts = date_str.split('.')
@@ -44,7 +47,7 @@ def validate_radius(radius_str):
 def parse_planet(description):
     """Создает объект Planet из строки."""
     name, data = extract_name_and_data(description)
-    if not name or not data or len(data) < 2:
+    if not name or not data or len(data) < 3:
         return None
     
     date = data[0]
@@ -55,7 +58,13 @@ def parse_planet(description):
     if not radius:
         return None
 
-    return Planet(name, date, radius)
+    try:
+        mass = float(data[2])
+        
+    except ValueError:
+        return None
+
+    return Planet(name, date, radius, mass)  
 
 def extract_habitable_data(description):
     """Извлекает данные для обитаемой планеты."""
@@ -65,7 +74,6 @@ def extract_habitable_data(description):
     name = parts[1]
     nums = parts[2].strip().split()
     return name, nums
-
 
 def validate_habitable_data(name, nums):
     """Проверяет данные для обитаемой планеты."""
@@ -216,25 +224,29 @@ else:
     print("Нет планет")
 """
 class HabitablePlanet:
-    """Потенциально обитаемая планета"""
-    def __init__(self, name, discovery_date, radius, temperature, habitability_score):
+    def __init__(self, name, discovery_date, radius, mass, temperature, habitability_score, distance_to_sun=None):
         self._m_name = name
         self._m_discovery_date = discovery_date
         self._m_radius = radius
-        self.temperature = temperature          # дробное - средняя температура
-        self.habitability_score = habitability_score  # дробное - шанс обитаемости
+        self._m_mass = mass
+        self.temperature = temperature
+        self.habitability_score = habitability_score
+        self._m_distance_to_sun = distance_to_sun  # НОВОЕ ПОЛЕ
 
     def __str__(self):
-        return f'{self._m_name}: открыта {self._m_discovery_date}, радиус {self._m_radius} км, температура: {self.temperature}°C, шанс жизни: {self.habitability_score}'
+        distance_info = f", расстояние до Солнца: {self._m_distance_to_sun} км" if self._m_distance_to_sun else ""
+        return f'{self._m_name}: открыта {self._m_discovery_date}, радиус {self._m_radius} км, масса: {self._m_mass}, температура: {self.temperature}°C, шанс жизни: {self.habitability_score}{distance_info}'
 
 class MiningPlanet:
-    """Планета для добычи ресурсов"""
-    def __init__(self, name, discovery_date, radius, main_resource, mining_difficulty):
+    def __init__(self, name, discovery_date, radius, mass, main_resource, mining_difficulty, distance_to_sun=None):
         self._m_name = name
         self._m_discovery_date = discovery_date
         self._m_radius = radius
-        self.main_resource = main_resource      # строка - основной ресурс
-        self.mining_difficulty = mining_difficulty  # строка - сложность добычи
+        self._m_mass = mass
+        self.main_resource = main_resource
+        self.mining_difficulty = mining_difficulty
+        self._m_distance_to_sun = distance_to_sun  # НОВОЕ ПОЛЕ
 
     def __str__(self):
-        return f'{self._m_name}: открыта {self._m_discovery_date}, радиус {self._m_radius} км, ресурс: {self.main_resource}, сложность добычи: {self.mining_difficulty}'
+        distance_info = f", расстояние до Солнца: {self._m_distance_to_sun} км" if self._m_distance_to_sun else ""
+        return f'{self._m_name}: открыта {self._m_discovery_date}, радиус {self._m_radius} км, масса: {self._m_mass}, ресурс: {self.main_resource}, сложность добычи: {self.mining_difficulty}{distance_info}'
