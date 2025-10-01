@@ -2,13 +2,14 @@
 
 
 class Planet: # Класс Planet: хранит имя, дату открытия и радиус планеты
-    def __init__(self, name, discovery_date, radius):
+    def __init__(self, name, discovery_date, radius, mass):
         self._m_name = name
         self._m_discovery_date = discovery_date
         self._m_radius = radius
+        self._m_mass = mass
 
     def __str__(self):
-        return f'{self._m_name}: открыта {self._m_discovery_date}, радиус {self._m_radius} км'
+        return f'{self._m_name}: открыта {self._m_discovery_date}, радиус {self._m_radius} км. Масса планеты: {self._m_mass}'
 
 def is_valid_date(date_str):
     parts = date_str.split('.')
@@ -44,7 +45,7 @@ def validate_radius(radius_str):
 def parse_planet(description):
     """Создает объект Planet из строки."""
     name, data = extract_name_and_data(description)
-    if not name or not data or len(data) < 2:
+    if not name or not data or len(data) < 3:  # Изменили с 2 на 3 (добавили массу)
         return None
     
     date = data[0]
@@ -55,7 +56,12 @@ def parse_planet(description):
     if not radius:
         return None
 
-    return Planet(name, date, radius)
+    try:
+        mass = float(data[2])  # НОВОЕ: парсим массу
+    except ValueError:
+        return None
+
+    return Planet(name, date, radius, mass)  # НОВОЕ: передаем массу
 
 def extract_habitable_data(description):
     """Извлекает данные для обитаемой планеты."""
@@ -124,7 +130,7 @@ def parse_mining_planet(description):
     """Создает объект MiningPlanet из строки."""
     name, nums, resource, difficulty = extract_mining_data(description)
     
-    if not validate_mining_data(name, nums, resource, difficulty):
+    if not validate_mining_data(name, nums, resource, difficulty) or len(nums) < 3:  # Было 2, стало 3
         print(f'Ошибка: недостаточно данных для добывающей планеты {description}')
         return None
     
@@ -135,35 +141,31 @@ def parse_mining_planet(description):
 
     try:
         radius = float(nums[1])
+        mass = float(nums[2])  # НОВОЕ: масса
     except ValueError:
-        print(f'Ошибка: радиус не число: {nums[1]}')
+        print(f'Ошибка: радиус или масса не числа: {nums[1]}, {nums[2]}')
         return None
         
     if radius <= 0:
         print(f'Ошибка: радиус должен быть положительным: {radius}')
         return None
 
-    return MiningPlanet(name, date, radius, resource, difficulty)
+    return MiningPlanet(name, date, radius, mass, resource, difficulty)
 
 
 planet_descriptions = [
-    # Обычные планеты (обрабатываются parse_planet)
-    '"Меркурий" 1631.11.07 2439.7',
-    '"Венера" 1761.06.06 6051.8',
-    '"Марс" 1659.09.03 3389.5',
-    '"Плутон" 1930.02.18',                   # нет радиуса
-    'Марс 1659.09.03 3389.5',                # нет кавычек
-    '"Нептун" 1846.09.23 not_a_number',      # радиус не число
-    '"Уран" 1781.03.13 -25559.0',             # радиус отрицательный
-
-    # Обитаемые планеты (обрабатываются parse_habitable_planet)
-    '"Земля" 0001.01.01 6371.0 15.0 0.9',
-    '"Кеплер-186f" 2014.04.17 9700.0 -85.0 0.6',
+    # Обычные планеты (теперь с массой)
+    '"Меркурий" 1631.11.07 2439.7 3.3e23',
+    '"Венера" 1761.06.06 6051.8 4.87e24',
+    '"Марс" 1659.09.03 3389.5 6.42e23',
     
-
-    # Добывающие планеты (обрабатываются parse_mining_planet)  
-    '"Церера" 1801.01.01 946.0 "вода" "легкая"',
-    '"Эрида" 2005.01.05 1163.0 "железо" "средняя"'
+    # Обитаемые планеты (теперь с массой)
+    '"Земля" 0001.01.01 6371.0 5.97e24 15.0 0.9',
+    '"Кеплер-186f" 2014.04.17 9700.0 2.5e25 -85.0 0.6',
+    
+    # Добывающие планеты (теперь с массой)
+    '"Церера" 1801.01.01 946.0 9.4e20 "вода" "легкая"',
+    '"Эрида" 2005.01.05 1163.0 1.66e22 "железо" "средняя"'
 ]
 
 
@@ -217,24 +219,26 @@ else:
 """
 class HabitablePlanet:
     """Потенциально обитаемая планета"""
-    def __init__(self, name, discovery_date, radius, temperature, habitability_score):
+    def __init__(self, name, discovery_date, radius, mass, temperature, habitability_score):
         self._m_name = name
         self._m_discovery_date = discovery_date
         self._m_radius = radius
-        self.temperature = temperature          # дробное - средняя температура
-        self.habitability_score = habitability_score  # дробное - шанс обитаемости
+        self._m_mass = mass  # НОВОЕ ПОЛЕ
+        self.temperature = temperature
+        self.habitability_score = habitability_score
 
     def __str__(self):
-        return f'{self._m_name}: открыта {self._m_discovery_date}, радиус {self._m_radius} км, температура: {self.temperature}°C, шанс жизни: {self.habitability_score}'
+        return f'{self._m_name}: открыта {self._m_discovery_date}, радиус {self._m_radius} км, масса: {self._m_mass}, температура: {self.temperature}°C, шанс жизни: {self.habitability_score}'
 
 class MiningPlanet:
     """Планета для добычи ресурсов"""
-    def __init__(self, name, discovery_date, radius, main_resource, mining_difficulty):
+    def __init__(self, name, discovery_date, radius, mass, main_resource, mining_difficulty):
         self._m_name = name
         self._m_discovery_date = discovery_date
         self._m_radius = radius
-        self.main_resource = main_resource      # строка - основной ресурс
-        self.mining_difficulty = mining_difficulty  # строка - сложность добычи
+        self._m_mass = mass  # НОВОЕ ПОЛЕ
+        self.main_resource = main_resource
+        self.mining_difficulty = mining_difficulty
 
     def __str__(self):
-        return f'{self._m_name}: открыта {self._m_discovery_date}, радиус {self._m_radius} км, ресурс: {self.main_resource}, сложность добычи: {self.mining_difficulty}'
+        return f'{self._m_name}: открыта {self._m_discovery_date}, радиус {self._m_radius} км, масса: {self._m_mass}, ресурс: {self.main_resource}, сложность добычи: {self.mining_difficulty}'
