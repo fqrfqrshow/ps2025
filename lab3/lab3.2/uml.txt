@@ -1,0 +1,59 @@
+﻿+------------------+
+|     Planet       |
++------------------+
+| - name: str      |
+| - date: str      |
+| - radius: float  |
+| - mass: float    |
++------------------+
+| +describe(): str |
++------------------+
+        ▲
+        │<--------------------------------------------
+        │                                            ▲ 
++---------------------------+       +----------------|------------+
+|    HabitablePlanet        |       |       MiningPlanet          |
++---------------------------+       +-----------------------------+
+| - temperature: float      |       | - resource: str             |
+| - life_score: float       |       | - difficulty: str           |
++---------------------------+       +-----------------------------+
+| +describe(): str          |       | +describe(): str            |
++---------------------------+       +-----------------------------+
+
+        ▲
+        │
+        │
++-----------------------------+
+|        parse_* functions    |
++-----------------------------+
+| +parse_planet(desc): Planet or None         |
+| +parse_habitable_planet(desc): HabitablePlanet or None |
+| +parse_mining_planet(desc): MiningPlanet or None       |
++-----------------------------+
+
+        ▼
++-----------------------------+
+|        main.py              |
++-----------------------------+
+| - читает planets.txt        |
+| - вызывает parse_*          |
+| - вызывает display_planet() |
++-----------------------------+
+
+        ▼
++-----------------------------+
+|        view.py              |
++-----------------------------+
+| +display_planet(p: Planet): str |
++-----------------------------+
+Planet — базовый класс, содержит общие свойства планеты: name, date, radius, mass. Метод describe() возвращает текстовое описание.
+
+HabitablePlanet — наследуется от Planet, добавляет поля temperature и life_score. Метод describe() расширяет описание.
+
+MiningPlanet — наследуется от Planet, добавляет поля resource и difficulty. Метод describe() расширяет описание.
+
+Функции парсинга (parse_planet, parse_habitable_planet, parse_mining_planet) — принимают строку и возвращают объект соответствующего класса или None при ошибке.
+
+main.py — основной модуль, читает файл planets.txt, вызывает парсеры, отображает результат через display_planet().
+
+view.py — содержит функцию display_planet(), которая выводит описание объекта.
