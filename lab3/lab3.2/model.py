@@ -1,7 +1,9 @@
 ﻿# -*- coding: utf-8 -*-
 from datetime import datetime
+import shlex
 
 class InvalidPlanetDataError(Exception):
+    """Исключение для ошибок при парсинге данных о планете."""
     pass
 
 class BasePlanet:
@@ -53,6 +55,7 @@ class MiningPlanet(BasePlanet):
         return data
 
 def is_valid_date(date_str):
+    """Проверка корректности даты."""
     try:
         datetime.strptime(date_str, "%Y.%m.%d")
         return True
@@ -60,57 +63,79 @@ def is_valid_date(date_str):
         return False
 
 def parse_planet(description):
+    """Парсинг обычной планеты."""
     try:
-        parts = description.split('"')
-        name = parts[1]
-        data = parts[2].strip().split()
-        if len(data) < 3:
-            raise InvalidPlanetDataError("Недостаточно данных")
+        parts = shlex.split(description)
+    except ValueError:
+        raise InvalidPlanetDataError("Ошибка разбора строки")
 
-        date, radius, mass = data[0], float(data[1]), float(data[2])
-        if not is_valid_date(date) or radius <= 0:
-            raise InvalidPlanetDataError("Неверные данные")
+    if len(parts) < 4:
+        raise InvalidPlanetDataError("Недостаточно данных")
 
-        return Planet(name, date, radius, mass)
-    except Exception:
-        return None
+    name = parts[0]
+    date = parts[1]
+    try:
+        radius = float(parts[2])
+        mass = float(parts[3])
+    except ValueError:
+        raise InvalidPlanetDataError("Ошибка преобразования чисел")
+
+    if not is_valid_date(date) or radius <= 0 or mass <= 0:
+        raise InvalidPlanetDataError("Неверные значения")
+
+    return Planet(name, date, radius, mass)
 
 def parse_habitable_planet(description):
+    """Парсинг обитаемой планеты."""
     try:
-        parts = description.split('"')
-        name = parts[1]
-        data = parts[2].strip().split()
-        if len(data) < 5:
-            raise InvalidPlanetDataError("Недостаточно данных")
+        parts = shlex.split(description)
+    except ValueError:
+        raise InvalidPlanetDataError("Ошибка разбора строки")
 
-        date = data[0]
-        radius = float(data[1])
-        mass = float(data[2])
-        temperature = float(data[3])
-        score = float(data[4])
-        if not is_valid_date(date) or radius <= 0:
-            raise InvalidPlanetDataError("Неверные данные")
+    if len(parts) < 6:
+        raise InvalidPlanetDataError("Недостаточно данных")
 
-        return HabitablePlanet(name, date, radius, mass, temperature, score)
-    except Exception:
-        return None
+    name = parts[0]
+    date = parts[1]
+    try:
+        radius = float(parts[2])
+        mass = float(parts[3])
+        temperature = float(parts[4])
+        score = float(parts[5])
+    except ValueError:
+        raise InvalidPlanetDataError("Ошибка преобразования чисел")
+
+    if not is_valid_date(date) or radius <= 0 or mass <= 0:
+        raise InvalidPlanetDataError("Неверные значения")
+
+    return HabitablePlanet(name, date, radius, mass, temperature, score)
 
 def parse_mining_planet(description):
+    """Парсинг горнодобывающей планеты."""
     try:
-        parts = description.split('"')
-        name = parts[1]
-        data = parts[2].strip().split()
-        resource = parts[3]
-        difficulty = parts[4].strip()
-        if len(data) < 3:
-            raise InvalidPlanetDataError("Недостаточно данных")
+        parts = shlex.split(description)
+    except ValueError:
+        raise InvalidPlanetDataError("Ошибка разбора строки")
 
-        date = data[0]
-        radius = float(data[1])
-        mass = float(data[2])
-        if not is_valid_date(date) or radius <= 0:
-            raise InvalidPlanetDataError("Неверные данные")
+    if len(parts) < 6:
+        raise InvalidPlanetDataError("Недостаточно данных")
 
-        return MiningPlanet(name, date, radius, mass, resource, difficulty)
-    except Exception:
-        return None
+    name = parts[0]
+    date = parts[1]
+    try:
+        radius = float(parts[2])
+        mass = float(parts[3])
+    except ValueError:
+        raise InvalidPlanetDataError("Ошибка преобразования чисел")
+
+    resource = parts[4]
+    difficulty = parts[5]
+
+    if not resource:
+        raise InvalidPlanetDataError("Пустой ресурс")
+    if not difficulty:
+        raise InvalidPlanetDataError("Пустая сложность")
+    if not is_valid_date(date) or radius <= 0 or mass <= 0:
+        raise InvalidPlanetDataError("Неверные значения")
+
+    return MiningPlanet(name, date, radius, mass, resource, difficulty)
