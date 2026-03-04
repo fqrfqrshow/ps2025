@@ -1,0 +1,207 @@
+@startuml
+
+' ===== ROLES =====
+class Customer {
+    +id: int
+    +name: string
+    +email: string
+    +phone: string
+}
+
+class Manager {
+    +id: int
+    +name: string
+    +email: string
+    +phone: string
+}
+
+class Master {
+    +id: int
+    +name: string
+    +email: string
+    +phone: string
+}
+
+' ===== ENTITIES =====
+class Machine {
+    +id: int
+    +model: string
+    +serialNumber: string
+    +manufacturer: string
+}
+
+class Request {
+    +id: int
+    +customerId: int
+    +machineId: int
+    +masterId: int
+    +status: string
+}
+
+class Inspection {
+    +id: int
+    +requestId: int
+    +description: string
+    +workRequired: string
+    +partsNeeded: string
+    +laborHours: float
+    +estimatedCost: float
+}
+
+class Estimate {
+    +id: int
+    +requestId: int
+    +workCost: float
+    +partsCost: float
+    +logisticsCost: float
+    +extraCost: float
+}
+
+class StatusHistory {
+    +id: int
+    +requestId: int
+    +oldStatus: string
+    +newStatus: string
+    +date: datetime
+}
+
+' ===== UI FORMS (ALL FUNCTIONS HERE) =====
+class CreateOrderForm {
+    +create(): void
+    +showUserMachines(): void
+    +selectMachine(): void
+    +addNewMachine(): void
+    +save(): void
+}
+
+class InspectionForm {
+    +open(): void
+    +showRequestInfo(): void
+    +enterInspectionData(): void
+    +saveInspection(): void
+}
+
+class EstimateForm {
+    +open(): void
+    +showInspectionData(): void
+    +fillEstimateFields(): void
+    +save(): void
+}
+
+class RepairStatusForm {
+    +openStatusForm(): void
+    +startRepair(): void
+    +finishRepair(): void
+    +enterFinishData(): void
+}
+
+class ProcessRequestForm {
+    +open(): void
+    +showRequest(): void
+    +acceptRequest(): void
+    +changeStatus(): void
+}
+
+class AssignMasterForm {
+    +open(): void
+    +showMasterList(): void
+    +selectMaster(): void
+    +saveMaster(): void
+}
+
+class AddMasterForm {
+    +open(): void
+    +showForm(): void
+    +enterMasterData(): void
+    +save(): void
+}
+
+' ===== FACADE =====
+class RequestSystemFacade {
+    +getMachines(userId: int): List<Machine>
+    +createOrder(): void
+    +saveMachine(): void
+
+    +getRequest(id: int): Request
+    +changeStatus(id: int, status: string): void
+
+    +getInspection(id: int): Inspection
+    +saveInspection(id: int): void
+
+    +saveEstimate(id: int): void
+
+    +getMasters(): List<Master>
+    +assignMaster(requestId: int, masterId: int): void
+    +saveMaster(masterId: int): void
+}
+
+' ===== ADAPTERS =====
+class OrderAdapter {
+    +fetchMachines(userId: int): JSON
+    +postOrder(JSON): void
+    +postMachine(JSON): void
+}
+
+class RequestAdapter{
+    +fetchRequest(id: int): JSON
+    +updateStatus(id: int, status: string): void
+}
+
+class InspectionAdapter  {
+    +fetchInspection(id: int): JSON
+    +postInspection(JSON): void
+}
+
+class EstimateAdapter  {
+    +postEstimate(JSON): void
+}
+
+class MasterAdapter  {
+    +fetchMasters(): JSON
+    +postAssignMaster(JSON): void
+    +postMaster(JSON): void
+}
+
+' ===== RELATIONS =====
+
+' --- Roles open windows ---
+Customer ..> CreateOrderForm
+Manager ..> ProcessRequestForm
+Manager ..> EstimateForm
+Manager ..> AssignMasterForm
+Manager ..> AddMasterForm
+Master ..> InspectionForm
+Master ..> RepairStatusForm
+
+' --- Windows depend on Facade ---
+CreateOrderForm ..> RequestSystemFacade
+InspectionForm ..> RequestSystemFacade
+EstimateForm ..> RequestSystemFacade
+RepairStatusForm ..> RequestSystemFacade
+ProcessRequestForm ..> RequestSystemFacade
+AssignMasterForm ..> RequestSystemFacade
+AddMasterForm ..> RequestSystemFacade
+
+' --- Facade uses adapters ---
+RequestSystemFacade --> OrderAdapter
+RequestSystemFacade --> RequestAdapter
+RequestSystemFacade --> InspectionAdapter
+RequestSystemFacade --> EstimateAdapter
+RequestSystemFacade --> MasterAdapter
+
+' --- Entity relations ---
+Request -- Machine
+Request -- Customer
+Request -- Master
+
+' --- Composition (filled diamond) ---
+Request *-- Inspection
+Request *-- Estimate
+Request *-- StatusHistory
+
+' --- Composition for forms ---
+ProcessRequestForm *-- AssignMasterForm
+ProcessRequestForm *-- EstimateForm
+ProcessRequestForm *-- RepairStatusForm
+
+@enduml
